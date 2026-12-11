@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import Script from "next/script";
+
 import type { Metadata } from "next";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -44,26 +46,30 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       data-font={font}
       suppressHydrationWarning
     >
-      <head>
-        {/* Kobbe tracker */}
-        <script src="https://app.kobbe.io/tracker.js" data-token="967b2b66.0cQxFz4LywCUBPMq12rKvKbdUkkFqxzp" defer />
-        {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-JSJE619NQN" />
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: static Google tag initialization supplied by the site owner
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-JSJE619NQN');
-            `,
-          }}
-        />
+      <body className={`${fontVars} min-h-screen antialiased`}>
         {/* Applies theme and layout preferences on load to avoid flicker and unnecessary server rerenders. */}
         <ThemeBootScript />
-      </head>
-      <body className={`${fontVars} min-h-screen antialiased`}>
+        {/* Kobbe tracker */}
+        <Script
+          id="kobbe-tracker"
+          src="https://app.kobbe.io/tracker.js"
+          data-token="967b2b66.0cQxFz4LywCUBPMq12rKvKbdUkkFqxzp"
+          strategy="afterInteractive"
+        />
+        {/* Google tag (gtag.js) */}
+        <Script
+          id="gtag-src"
+          src="https://www.googletagmanager.com/gtag/js?id=G-JSJE619NQN"
+          strategy="afterInteractive"
+        />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-JSJE619NQN');
+          `}
+        </Script>
         <TooltipProvider>
           <PreferencesStoreProvider initialValues={PREFERENCE_DEFAULTS}>
             {children}
